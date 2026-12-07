@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuition Centre Fee Manager</title>
+<style>
+:root{--bg:#f6f5f0;--ink:#1c2b4a;--mut:#6b7488;--line:#dcdbd2;--card:#fff;--gold:#f2b632;--ok:#2e7d5b;--bad:#b83b2e;--warn:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font:700 22px Georgia,serif}
+header small{color:#b9c2d8;display:block;font:13px sans-serif}
+nav{display:flex;gap:6px}
+nav button{background:none;border:0;color:#cfd6e6;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:var(--gold);color:var(--ink);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);padding:14px;border-radius:6px}
+.stat b{display:block;font:700 26px Georgia,serif}
+.stat span{color:var(--mut);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.btn{background:var(--ink);color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600;background:#faf9f5}
+tr:last-child td{border-bottom:0}
+.tag{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.paid{background:#dff1e8;color:var(--ok)}.due{background:#f8e0dc;color:var(--bad)}.part{background:#faefd5;color:var(--warn)}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+dialog{border:0;border-radius:10px;padding:22px;width:min(420px,92vw);box-shadow:0 10px 40px #0004}
+dialog::backdrop{background:#1c2b4a88}
+dialog h2{margin:0 0 12px;font:700 20px Georgia,serif}
+label{display:block;margin-bottom:10px;font-size:13px;color:var(--mut)}
+label input,label select{width:100%;margin-top:3px}
+.row{display:flex;gap:10px}.row label{flex:1}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.rcpt{border:2px dashed var(--ink);padding:16px;font-family:Georgia,serif}
+.rcpt p{margin:4px 0}
+@media print{body *{visibility:hidden}.rcpt,.rcpt *{visibility:visible}.rcpt{position:fixed;inset:20px}}
+.hide{display:none}
+</style></head><body>
+<header>
+ <div><h1>Tuition Centre Fee Manager<small>Student records, monthly fees and receipts</small></h1></div>
+ <nav><button data-v="dash" class="on">Dashboard</button><button data-v="stu">Students</button><button data-v="pay">Payments</button></nav>
+</header>
+<main>
+ <section id="dash">
+  <div class="bar"><label style="margin:0">Month <input type="month" id="mon"></label></div>
+  <div class="stats" id="stats"></div>
+  <h3>Fees pending this month</h3>
+  <div class="wrap"><table><thead><tr><th>Student</th><th>Class</th><th>Fee</th><th>Paid</th><th>Balance</th><th></th></tr></thead><tbody id="pend"></tbody></table></div>
+ </section>
+ <section id="stu" class="hide">
+  <div class="bar"><input id="q" placeholder="Search name, class or phone" style="flex:1;min-width:200px"><button class="btn" id="addS">Add student</button></div>
+  <div class="wrap"><table><thead><tr><th>Name</th><th>Class</th><th>Subjects</th><th>Phone</th><th>Monthly fee</th><th>This month</th><th></th></tr></thead><tbody id="slist"></tbody></table></div>
+ </section>
+ <section id="pay" class="hide">
+  <div class="bar"><button class="btn" id="addP">Record payment</button></div>
+  <div class="wrap"><table><thead><tr><th>Receipt</th><th>Date</th><th>Student</th><th>For month</th><th>Amount</th><th>Mode</th><th></th></tr></thead><tbody id="plist"></tbody></table></div>
+ </section>
+</main>
+
+<dialog id="dS"><h2 id="dSt">Add student</h2><form method="dialog" id="fS">
+ <label>Full name<input name="name" required></label>
+ <div class="row"><label>Class<input name="grade" placeholder="e.g. 10" required></label><label>Phone<input name="phone" inputmode="tel" required></label></div>
+ <label>Subjects<input name="subjects" placeholder="Maths, Science"></label>
+ <label>Monthly fee (₹)<input name="fee" type="number" min="1" required></label>
+ <div class="acts"><button type="button" class="btn alt" data-close>Cancel</button><button class="btn">Save student</button></div></form></dialog>
+
+<dialog id="dP"><h2>Record payment</h2><form method="dialog" id="fP">
+ <label>Student<select name="sid" required></select></label>
+ <div class="row"><label>For month<input name="month" type="month" required></label><label>Date<input name="date" type="date" required></label></div>
+ <div class="row"><label>Amount (₹)<input name="amount" type="number" min="1" required></label>
+ <label>Mode<select name="mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option></select></label></div>
+ <div class="acts"><button type="button" class="btn alt" data-close>Cancel</button><button class="btn">Save payment</button></div></form></dialog>
+
+<dialog id="dR"><h2>Fee receipt</h2><div class="rcpt" id="rc"></div>
+ <div class="acts"><button class="btn alt" data-close>Close</button><button class="btn" onclick="print()">Print</button></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k))||[];localStorage.setItem(k,JSON.stringify(v))}catch(e){return v===undefined?[]:null}};
+let S=store('tc_students'),P=store('tc_payments'),editId=null;
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+const today=()=>new Date().toISOString().slice(0,10);
+$('#mon').value=today().slice(0,7);
+const save=()=>{store('tc_students',S);store('tc_payments',P)};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const paidFor=(id,m)=>P.filter(p=>p.sid===id&&p.month===m).reduce((a,p)=>a+p.amount,0);
+function status(s,m){const p=paidFor(s.id,m);return p>=s.fee?['Paid','paid']:p>0?['Partial','part']:['Due','due']}
+
+function render(){
+ const m=$('#mon').value,tot=S.reduce((a,s)=>a+s.fee,0),got=S.reduce((a,s)=>a+Math.min(paidFor(s.id,m),s.fee),0);
+ const pend=S.filter(s=>paidFor(s.id,m)<s.fee);
+ $('#stats').innerHTML=[['Students',S.length],['Expected',inr(tot)],['Collected',inr(got)],['Pending',inr(tot-got)],['Students with dues',pend.length]]
+  .map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+ $('#pend').innerHTML=pend.length?pend.map(s=>{const p=paidFor(s.id,m);return `<tr><td>${esc(s.name)}</td><td>${esc(s.grade)}</td><td>${inr(s.fee)}</td><td>${inr(p)}</td><td><b>${inr(s.fee-p)}</b></td><td><button class="btn sm" onclick="payFor('${s.id}')">Collect</button></td></tr>`}).join('')
+  :`<tr><td colspan="6" class="empty">${S.length?'All fees are paid for this month.':'No students yet. Add one in the Students tab.'}</td></tr>`;
+ const q=$('#q').value.toLowerCase();
+ const list=S.filter(s=>(s.name+s.grade+s.phone).toLowerCase().includes(q));
+ $('#slist').innerHTML=list.length?list.map(s=>{const[t,c]=status(s,m);return `<tr><td>${esc(s.name)}</td><td>${esc(s.grade)}</td><td>${esc(s.subjects||'-')}</td><td>${esc(s.phone)}</td><td>${inr(s.fee)}</td><td><span class="tag ${c}">${t}</span></td><td style="white-space:nowrap"><button class="btn alt sm" onclick="editS('${s.id}')">Edit</button> <button class="btn alt sm" onclick="delS('${s.id}')">Delete</button></td></tr>`}).join('')
+  :`<tr><td colspan="7" class="empty">${S.length?'No student matches your search.':'No students yet. Select Add student to begin.'}</td></tr>`;
+ const sn=id=>(S.find(s=>s.id===id)||{name:'(deleted student)'}).name;
+ $('#plist').innerHTML=P.length?[...P].reverse().map(p=>`<tr><td>${p.id}</td><td>${p.date}</td><td>${esc(sn(p.sid))}</td><td>${p.month}</td><td>${inr(p.amount)}</td><td>${p.mode}</td><td style="white-space:nowrap"><button class="btn alt sm" onclick="receipt('${p.id}')">Receipt</button> <button class="btn alt sm" onclick="delP('${p.id}')">Delete</button></td></tr>`).join('')
+  :`<tr><td colspan="7" class="empty">No payments recorded yet.</td></tr>`;
+}
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));['dash','stu','pay'].forEach(v=>$('#'+v).classList.toggle('hide',v!==b.dataset.v))});
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#mon').onchange=render;$('#q').oninput=render;
+
+$('#addS').onclick=()=>{editId=null;$('#dSt').textContent='Add student';$('#fS').reset();$('#dS').showModal()};
+window.editS=id=>{const s=S.find(x=>x.id===id);editId=id;$('#dSt').textContent='Edit student';const f=$('#fS');for(const k of['name','grade','phone','subjects','fee'])f[k].value=s[k]||'';$('#dS').showModal()};
+$('#fS').onsubmit=e=>{const f=e.target,d={name:f.name.value.trim(),grade:f.grade.value.trim(),phone:f.phone.value.trim(),subjects:f.subjects.value.trim(),fee:+f.fee.value};
+ if(editId)Object.assign(S.find(x=>x.id===editId),d);else S.push({id:'S'+Date.now().toString(36),...d});save();render()};
+window.delS=id=>{if(confirm('Delete this student? Their payment records stay in the Payments tab.')){S=S.filter(s=>s.id!==id);save();render()}};
+
+function openPay(sid){const f=$('#fP');f.sid.innerHTML=S.map(s=>`<option value="${s.id}">${esc(s.name)} (Class ${esc(s.grade)})</option>`).join('');
+ f.reset();if(sid)f.sid.value=sid;f.month.value=$('#mon').value;f.date.value=today();
+ const s=S.find(x=>x.id===f.sid.value);if(s)f.amount.value=Math.max(s.fee-paidFor(s.id,f.month.value),0)||s.fee;$('#dP').showModal()}
+$('#addP').onclick=()=>S.length?openPay():alert('Add a student first.');
+window.payFor=openPay;
+$('#fP').sid.onchange=$('#fP').month.onchange=()=>{const f=$('#fP'),s=S.find(x=>x.id===f.sid.value);if(s)f.amount.value=Math.max(s.fee-paidFor(s.id,f.month.value),0)||s.fee};
+$('#fP').onsubmit=e=>{const f=e.target,id='R'+String(P.length+1001);
+ P.push({id:id+Date.now().toString(36).slice(-3),sid:f.sid.value,month:f.month.value,date:f.date.value,amount:+f.amount.value,mode:f.mode.value});save();render()};
+window.delP=id=>{if(confirm('Delete this payment record?')){P=P.filter(p=>p.id!==id);save();render()}};
+window.receipt=id=>{const p=P.find(x=>x.id===id),s=S.find(x=>x.id===p.sid)||{name:'(deleted student)',grade:'-',fee:0};
+ $('#rc').innerHTML=`<h3 style="margin:0 0 8px">Tuition Centre Fee Receipt</h3><p>Receipt no: <b>${p.id}</b></p><p>Date: ${p.date}</p><p>Student: <b>${esc(s.name)}</b> (Class ${esc(s.grade)})</p><p>Fee for: ${p.month}</p><p>Amount received: <b>${inr(p.amount)}</b> by ${p.mode}</p><p>Balance for month: ${inr(Math.max(s.fee-paidFor(p.sid,p.month),0))}</p>`;$('#dR').showModal()};
+render();
+</script></body></html>
